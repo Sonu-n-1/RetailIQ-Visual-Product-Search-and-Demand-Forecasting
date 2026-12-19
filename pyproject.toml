@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retailiq"
+version = "0.2.0"
+description = "Visual product search and demand forecasting for retail"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sonu N" }]
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "opencv-python-headless",
+    "pillow",
+    "faiss-cpu",
+    "joblib",
+    "matplotlib",
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "streamlit>=1.50",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch",
+    "transformers",
+    "chromadb",
+    "langchain-core",
+    "langchain-ollama",
+    "lightgbm",
+    "mlflow",
+    "tensorflow",
+    "datasets",
+    "tqdm",
+]
+dev = ["pytest", "httpx", "ruff"]
+
+[project.scripts]
+retailiq = "retailiq.pipeline:main"
+
+[tool.setuptools.packages.find]
+include = ["retailiq*"]
+
+[tool.setuptools.package-data]
+retailiq = ["sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]
