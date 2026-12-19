@@ -8,13 +8,13 @@
 
 RetailIQ finds similar products from a **photo or a sentence**, **forecasts demand four weeks ahead** for every product, and turns those forecasts into **stock-out and trend alerts**. A local LLM writes product descriptions and restock summaries from the structured data. Everything runs on a laptop with free, open-source tools.
 
-<!-- Add your screenshots to docs/screenshots/ and delete the comment markers around the table:
+
 | Overview | Product search |
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Search](docs/screenshots/search.png) |
 | **Demand forecast** | **Model performance** |
 | ![Forecast](docs/screenshots/forecast.png) | ![Performance](docs/screenshots/performance.png) |
--->
+
 
 ## Features
 
@@ -256,7 +256,8 @@ retailiq/
 ```bash
 pip install -e ".[dev]"
 pytest -q                 # tests
-ruff check . && ruff format --check .
+ruff check . 
+ruff format --check .
 ```
 
 ```bash
@@ -265,6 +266,8 @@ docker run -p 8000:8000 retailiq
 ```
 
 GitHub Actions runs linting and tests on every push.
+
+The image builds a small demo dataset at build time and serves the API on port 8000. For real data, build locally and run the dashboard with Streamlit.
 
 ## Limitations and roadmap
 
