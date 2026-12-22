@@ -4,17 +4,17 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![CI](https://github.com/Sonu-n-1/retailiq/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Sonu-n-1/RetailIQ-Visual-Product-Search-and-Demand-Forecasting/actions/workflows/ci.yml/badge.svg)
 
 RetailIQ finds similar products from a **photo or a sentence**, **forecasts demand four weeks ahead** for every product, and turns those forecasts into **stock-out and trend alerts**. A local LLM writes product descriptions and restock summaries from the structured data. Everything runs on a laptop with free, open-source tools.
 
-
+<!-- Add your screenshots to docs/screenshots/ and delete the comment markers around the table:
 | Overview | Product search |
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Search](docs/screenshots/search.png) |
 | **Demand forecast** | **Model performance** |
 | ![Forecast](docs/screenshots/forecast.png) | ![Performance](docs/screenshots/performance.png) |
-
+-->
 
 ## Features
 
@@ -256,8 +256,8 @@ retailiq/
 ```bash
 pip install -e ".[dev]"
 pytest -q                 # tests
-ruff check . 
-ruff format --check .
+ruff check .              # lint
+ruff format --check .     # formatting
 ```
 
 ```bash
@@ -266,8 +266,6 @@ docker run -p 8000:8000 retailiq
 ```
 
 GitHub Actions runs linting and tests on every push.
-
-The image builds a small demo dataset at build time and serves the API on port 8000. For real data, build locally and run the dashboard with Streamlit.
 
 ## Limitations and roadmap
 
