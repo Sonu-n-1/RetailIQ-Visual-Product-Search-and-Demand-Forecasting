@@ -44,7 +44,10 @@ def fetch_fashion_subset(n: int, out_dir: str | Path, rows: Iterable[dict] | Non
         img = row.pop("image", None)
         missing = [c for c in REQUIRED if c not in row]
         if img is None or missing:
-            raise ValueError(f"Unexpected dataset format (missing: {missing or ['image']}). Use the Kaggle download instead.")
+            raise ValueError(
+                f"Unexpected dataset format (missing: {missing or ['image']}). "
+                "Use the Kaggle download instead."
+            )
         img.convert("RGB").save(out / "images" / f"{int(row['id'])}.jpg", quality=92)
         meta.append(row)
         if len(meta) % 250 == 0:

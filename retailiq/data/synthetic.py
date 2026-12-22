@@ -3,25 +3,37 @@
 Lets the whole project run offline. To use real data (e.g. H&M on Kaggle) load it into
 the same SQLite tables (see README) and skip this step.
 """
+
 from __future__ import annotations
 
-import math
 from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 
-from .. import db
 from ..config import IMG_DIR, ensure_dirs
 
 COLORS = {
-    "red": (200, 40, 40), "blue": (40, 80, 200), "green": (40, 150, 70),
-    "yellow": (230, 200, 50), "black": (30, 30, 30), "white": (205, 205, 212),
-    "pink": (240, 130, 170), "purple": (130, 60, 170),
+    "red": (200, 40, 40),
+    "blue": (40, 80, 200),
+    "green": (40, 150, 70),
+    "yellow": (230, 200, 50),
+    "black": (30, 30, 30),
+    "white": (205, 205, 212),
+    "pink": (240, 130, 170),
+    "purple": (130, 60, 170),
 }
-COLOR_POP = {"black": 1.3, "white": 1.2, "blue": 1.1, "red": 1.0, "pink": 0.9,
-             "green": 0.8, "yellow": 0.7, "purple": 0.7}
+COLOR_POP = {
+    "black": 1.3,
+    "white": 1.2,
+    "blue": 1.1,
+    "red": 1.0,
+    "pink": 0.9,
+    "green": 0.8,
+    "yellow": 0.7,
+    "purple": 0.7,
+}
 # base weekly demand, seasonal peak week-of-year, seasonal amplitude, price range (INR)
 CATEGORIES = {
     "dress": dict(base=7, peak=26, amp=0.55, price=(900, 3500)),
@@ -39,8 +51,21 @@ def _shape(md: ImageDraw.ImageDraw, category: str) -> None:
     if category == "dress":
         md.polygon([(44, 20), (84, 20), (100, 110), (28, 110)], fill=255)
     elif category == "shirt":
-        md.polygon([(40, 25), (88, 25), (112, 50), (98, 62), (88, 52), (88, 108), (40, 108),
-                    (40, 52), (30, 62), (16, 50)], fill=255)
+        md.polygon(
+            [
+                (40, 25),
+                (88, 25),
+                (112, 50),
+                (98, 62),
+                (88, 52),
+                (88, 108),
+                (40, 108),
+                (40, 52),
+                (30, 62),
+                (16, 50),
+            ],
+            fill=255,
+        )
     elif category == "shoes":
         md.polygon([(15, 80), (35, 50), (60, 55), (70, 75), (112, 80), (112, 100), (15, 100)], fill=255)
     elif category == "bag":
@@ -50,8 +75,21 @@ def _shape(md: ImageDraw.ImageDraw, category: str) -> None:
         md.ellipse((15, 85, 113, 105), fill=255)
         md.pieslice((34, 40, 94, 100), 180, 360, fill=255)
     else:  # jacket
-        md.polygon([(36, 20), (92, 20), (118, 100), (104, 104), (92, 60), (92, 108), (36, 108),
-                    (36, 60), (24, 104), (10, 100)], fill=255)
+        md.polygon(
+            [
+                (36, 20),
+                (92, 20),
+                (118, 100),
+                (104, 104),
+                (92, 60),
+                (92, 108),
+                (36, 108),
+                (36, 60),
+                (24, 104),
+                (10, 100),
+            ],
+            fill=255,
+        )
 
 
 def draw_product(category: str, color: str, pattern: str, rng: np.random.Generator) -> Image.Image:
@@ -93,11 +131,15 @@ def generate(conn, n_products: int = 300, n_weeks: int = 104, seed: int = 42) ->
         draw_product(cat, color, pattern, rng).save(path)
         title = f"{color} {pattern} {cat}" if pattern != "solid" else f"{color} {cat}"
         rows.append((pid, title, cat, color, pattern, price, str(path)))
-    prods = pd.DataFrame(rows, columns=["product_id", "title", "category", "color", "pattern", "price", "image_path"])
+    prods = pd.DataFrame(
+        rows, columns=["product_id", "title", "category", "color", "pattern", "price", "image_path"]
+    )
     prods.to_sql("products", conn, if_exists="append", index=False)
 
-    prods["base"] = [CATEGORIES[c]["base"] * COLOR_POP[col] * rng.lognormal(0, 0.4)
-                     for c, col in zip(prods.category, prods.color)]
+    prods["base"] = [
+        CATEGORIES[c]["base"] * COLOR_POP[col] * rng.lognormal(0, 0.4)
+        for c, col in zip(prods.category, prods.color, strict=False)
+    ]
     prods["peak"] = [CATEGORIES[c]["peak"] for c in prods.category]
     prods["amp"] = [CATEGORIES[c]["amp"] for c in prods.category]
     n_rows = simulate_sales(conn, prods, n_weeks, rng)
@@ -123,7 +165,9 @@ def simulate_sales(conn, prods: pd.DataFrame, n_weeks: int, rng: np.random.Gener
         lam = np.clip(r.base * season * trend * np.where(promo == 1, 1.35, 1.0), 0.05, None)
         units = rng.poisson(lam)
         for i in range(n_weeks):
-            sales_rows.append((int(r.product_id), weeks[i].isoformat(), int(units[i]), float(price[i]), int(promo[i])))
+            sales_rows.append(
+                (int(r.product_id), weeks[i].isoformat(), int(units[i]), float(price[i]), int(promo[i]))
+            )
         stock_rows.append((int(r.product_id), max(5, int(units[-4:].mean() * rng.uniform(0.5, 8) * 4))))
     conn.executemany("INSERT INTO sales VALUES (?,?,?,?,?)", sales_rows)
     conn.executemany("INSERT INTO inventory VALUES (?,?)", stock_rows)
