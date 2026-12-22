@@ -8,13 +8,12 @@
 
 RetailIQ finds similar products from a **photo or a sentence**, **forecasts demand four weeks ahead** for every product, and turns those forecasts into **stock-out and trend alerts**. A local LLM writes product descriptions and restock summaries from the structured data. Everything runs on a laptop with free, open-source tools.
 
-<!-- Add your screenshots to docs/screenshots/ and delete the comment markers around the table:
 | Overview | Product search |
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Search](docs/screenshots/search.png) |
 | **Demand forecast** | **Model performance** |
 | ![Forecast](docs/screenshots/forecast.png) | ![Performance](docs/screenshots/performance.png) |
--->
+
 
 ## Features
 
