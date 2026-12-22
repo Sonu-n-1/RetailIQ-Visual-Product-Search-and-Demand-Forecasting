@@ -173,6 +173,7 @@ Install [Ollama](https://ollama.com), then run `ollama pull llama3.2:3b` and kee
 | `streamlit run app/streamlit_app.py` | Dashboard |
 | `uvicorn retailiq.api.main:app` | REST API |
 
+
 | `build` option | Meaning |
 |---|---|
 | `--source synthetic\|fashion` | Generated catalogue (default) or real photos |
